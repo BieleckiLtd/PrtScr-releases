@@ -91,10 +91,13 @@
   $$('[data-keys-step="copy"]').forEach((el) => (el.innerHTML = kbds(COPY)));
   $$('[data-keys-text="capture"]').forEach((el) => (el.textContent = { mac: "⇧ ⌘ 2 on a Mac", linux: "PrtSc on Linux" }[os] ?? "PrtScr on Windows, ⇧ ⌘ 2 on a Mac"));
 
-  // Close the mobile section menu after navigating to an anchor.
-  $$(".mobile-menu nav a").forEach((link) =>
-    link.addEventListener("click", () => { $(".mobile-menu").open = false; }),
-  );
+  // Close the mobile section menu after navigating, on a tap outside it and on Escape.
+  const menu = $(".mobile-menu");
+  $$("nav a", menu).forEach((link) => link.addEventListener("click", () => { menu.open = false; }));
+  document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.open) { menu.open = false; $("summary", menu).focus(); }
+  });
 
   // The newest release, for the version line.
   fetch("https://api.github.com/repos/BieleckiLtd/PrtScr-releases/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
